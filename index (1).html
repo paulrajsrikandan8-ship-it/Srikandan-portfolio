@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srikandan — Freelance Video Editor & Visual Storyteller</title>
+<meta name="description" content="Srikandan is a freelance video editor turning raw footage into cinematic stories for YouTube, Reels, brands and events.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a0b;
+    --panel: #131315;
+    --panel-2: #17171a;
+    --line: #26262a;
+    --ink: #f3f2ee;
+    --ink-dim: #98979c;
+    --ink-faint: #58575c;
+    --rec: #ff2d2d;
+    --rec-dim: #7a1414;
+    --radius: 2px;
+    --wrap: 1240px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:9999;
+    opacity:0.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+  .wrap{max-width:var(--wrap); margin:0 auto; padding:0 32px;}
+  a{color:inherit; text-decoration:none;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px; height:6px;
+    background:var(--rec);
+    border-radius:50%;
+    box-shadow:0 0 8px var(--rec);
+  }
+  h1,h2,h3{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.01em;
+    line-height:0.95;
+    text-transform:uppercase;
+    font-weight:400;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.12em; text-transform:uppercase;
+    padding:16px 26px;
+    border:1px solid var(--line);
+    color:var(--ink);
+    background:transparent;
+    transition:border-color .25s ease, background .25s ease, color .25s ease;
+    cursor:pointer;
+  }
+  .btn:hover{border-color:var(--ink);}
+  .btn.primary{background:var(--rec); border-color:var(--rec); color:#0a0a0b; font-weight:700;}
+  .btn.primary:hover{background:#ff4b4b; border-color:#ff4b4b;}
+  .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+    outline:2px solid var(--rec); outline-offset:3px;
+  }
+
+  /* ===== TIMELINE SCROLL INDICATOR (signature element) ===== */
+  #timeline{
+    position:fixed; top:0; left:0; right:0; height:34px;
+    z-index:1000;
+    background:rgba(10,10,11,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center;
+    font-family:'JetBrains Mono', monospace;
+  }
+  #timeline .tc{
+    font-size:11px; color:var(--ink-dim); padding:0 16px; letter-spacing:0.05em; white-space:nowrap;
+  }
+  #timeline .track{
+    flex:1; position:relative; height:100%; overflow:hidden;
+  }
+  #timeline .ticks{
+    position:absolute; inset:0; display:flex; align-items:center;
+  }
+  #timeline .ticks span{
+    flex:1; border-left:1px solid var(--line); height:10px; align-self:center;
+  }
+  #timeline .ticks span:nth-child(5n+1){height:16px; border-left-color:#3a3a3e;}
+  #timeline .playhead{
+    position:absolute; top:0; bottom:0; width:2px; background:var(--rec);
+    box-shadow:0 0 10px var(--rec);
+    left:0%;
+  }
+  #timeline .playhead::after{
+    content:"";
+    position:absolute; top:0; left:-4px;
+    width:0; height:0;
+    border-left:5px solid transparent;
+    border-right:5px solid transparent;
+    border-top:6px solid var(--rec);
+  }
+  body{padding-top:34px;}
+
+  /* ===== NAV ===== */
+  header{
+    position:sticky; top:34px; z-index:900;
+    background:linear-gradient(to bottom, rgba(10,10,11,0.95), rgba(10,10,11,0.7));
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0;
+  }
+  .logo{
+    font-family:'Bebas Neue'; font-size:22px; letter-spacing:0.06em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{width:8px;height:8px;border-radius:50%;background:var(--rec); box-shadow:0 0 8px var(--rec); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .navlinks{display:flex; gap:34px; font-size:13px; letter-spacing:0.03em;}
+  .navlinks a{color:var(--ink-dim); transition:color .2s;}
+  .navlinks a:hover{color:var(--ink);}
+  .navcta{display:flex; gap:14px;}
+  .hamburger{display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:8px;}
+  .hamburger span{width:22px; height:2px; background:var(--ink);}
+
+  /* ===== HERO ===== */
+  .hero{
+    padding:110px 0 90px;
+    position:relative;
+  }
+  .hero-top{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:end;
+  }
+  .hero h1{
+    font-size:clamp(52px, 7.4vw, 108px);
+    margin-top:18px;
+  }
+  .hero h1 .accent{color:var(--rec);}
+  .hero-sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-top:22px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+  .hero-intro{
+    font-size:17px; line-height:1.7; color:var(--ink-dim); max-width:38ch;
+  }
+  .hero-btns{display:flex; gap:16px; margin-top:30px;}
+  .hero-frame{
+    margin-top:60px;
+    position:relative;
+    aspect-ratio:16/8.2;
+    border:1px solid var(--line);
+    background:
+      linear-gradient(135deg, #1a1a1d 0%, #0d0d0f 60%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px);
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-frame .corner{
+    position:absolute; width:22px; height:22px; border:1px solid var(--ink-faint);
+  }
+  .hero-frame .corner.tl{top:14px;left:14px;border-right:none;border-bottom:none;}
+  .hero-frame .corner.tr{top:14px;right:14px;border-left:none;border-bottom:none;}
+  .hero-frame .corner.bl{bottom:14px;left:14px;border-right:none;border-top:none;}
+  .hero-frame .corner.br{bottom:14px;right:14px;border-left:none;border-top:none;}
+  .playbtn{
+    width:74px; height:74px; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.35);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:transform .3s ease, border-color .3s ease;
+    backdrop-filter:blur(2px);
+  }
+  .playbtn:hover{transform:scale(1.08); border-color:var(--rec);}
+  .playbtn::after{
+    content:""; width:0; height:0;
+    border-top:11px solid transparent; border-bottom:11px solid transparent;
+    border-left:18px solid var(--ink); margin-left:5px;
+  }
+  .hero-frame .rec-tag{
+    position:absolute; top:16px; right:16px;
+    font-family:'JetBrains Mono'; font-size:10px; letter-spacing:0.1em;
+    display:flex; align-items:center; gap:6px; color:var(--ink-dim);
+  }
+  .hero-frame .rec-tag .d{width:6px;height:6px;border-radius:50%;background:var(--rec); animation:pulse 1.4s infinite;}
+  .hero-frame .cap{
+    position:absolute; bottom:16px; left:16px; font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-faint); letter-spacing:.05em;
+  }
+
+  section{padding:120px 0; border-bottom:1px solid var(--line);}
+  .sec-head{
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:end; margin-bottom:64px;
+  }
+  .sec-head h2{font-size:clamp(38px,5vw,64px);}
+  .sec-head p{color:var(--ink-dim); font-size:16px; max-width:42ch; line-height:1.6;}
+
+  /* ===== SHOWREEL ===== */
+  .showreel-frame{
+    position:relative; aspect-ratio:21/9;
+    border:1px solid var(--line);
+    background:radial-gradient(circle at 30% 20%, #1c1c1f 0%, #0a0a0b 70%);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .showreel-frame .grain-line{
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg, transparent 0 40px, rgba(255,255,255,0.02) 40px 41px);
+  }
+  .showreel-meta{
+    display:flex; justify-content:space-between; margin-top:20px;
+    font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-faint); letter-spacing:.08em;
+  }
+
+  /* ===== WORK GRID ===== */
+  .work-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:2px;
+    background:var(--line);
+  }
+  .work-card{
+    background:var(--panel);
+    padding:0;
+    position:relative;
+    aspect-ratio:4/5;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .work-card .thumb{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover; object-position:center 30%;
+    background:linear-gradient(160deg, var(--panel-2), #0c0c0d);
+    transition:transform .6s cubic-bezier(.2,.8,.2,1), filter .4s ease;
+    filter:grayscale(0.15) contrast(1.08) brightness(0.86);
+  }
+  .work-card:hover .thumb{transform:scale(1.06); filter:grayscale(0) contrast(1.1) brightness(0.95);}
+  .work-card.playing .thumb{filter:grayscale(0) contrast(1.08) brightness(1);}
+  .work-card::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 30%, transparent 55%, rgba(0,0,0,0.55) 100%);
+  }
+  .work-card .rec-mini{
+    position:absolute; top:20px; right:20px; z-index:2;
+    font-family:'JetBrains Mono'; font-size:10px; letter-spacing:.08em; color:var(--ink-dim);
+    display:flex; align-items:center; gap:6px; opacity:0; transition:opacity .3s ease;
+  }
+  .work-card:hover .rec-mini, .work-card.playing .rec-mini{opacity:1;}
+  .work-card .rec-mini .d{width:6px;height:6px;border-radius:50%;background:var(--rec);}
+  .work-card.playing .rec-mini .d{animation:pulse 1.1s infinite;}
+  .work-card .pausebars{display:none; width:16px; height:16px; position:relative;}
+  .work-card .pausebars span{position:absolute; top:0; bottom:0; width:4px; background:#fff;}
+  .work-card .pausebars span:first-child{left:2px;} .work-card .pausebars span:last-child{right:2px;}
+  .work-card.playing .playmini{opacity:1; transform:translate(-50%,-50%) scale(0.55); background:rgba(0,0,0,0.35);}
+  .work-card.playing .playmini::after{display:none;}
+  .work-card.playing .playmini .pausebars{display:block;}
+  .work-card:not(.playing):hover .work-card-body{opacity:1;}
+  .work-card.playing .work-card-body{opacity:0; transition:opacity .35s ease;}
+  .work-card.playing:hover .work-card-body{opacity:1;}
+  .work-card .tap-hint{
+    position:absolute; bottom:16px; right:16px; z-index:2;
+    font-family:'JetBrains Mono'; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
+    opacity:0; transition:opacity .3s ease;
+  }
+  .work-card:not(.playing):hover .tap-hint{opacity:1;}
+  .work-card .num{
+    position:absolute; top:20px; left:20px;
+    font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-faint);
+  }
+  .work-card .playmini{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.7);
+    width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.4);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity .3s ease, transform .3s ease;
+  }
+  .work-card .playmini::after{content:"";width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #fff;margin-left:3px;}
+  .work-card:hover .playmini{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  .work-card-body{
+    position:relative; padding:22px; background:linear-gradient(to top, rgba(0,0,0,0.75), transparent 90%);
+  }
+  .work-card .cat{
+    font-family:'JetBrains Mono'; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--rec);
+  }
+  .work-card h3{font-size:26px; margin-top:6px;}
+  .work-card .desc{font-size:13px; color:var(--ink-dim); margin-top:6px; line-height:1.5;}
+  .work-card .foot{display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-faint);}
+
+  /* ===== SERVICES ===== */
+  .svc-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line);}
+  .svc-card{background:var(--panel); padding:32px 26px; min-height:190px; display:flex; flex-direction:column; justify-content:space-between; transition:background .25s ease;}
+  .svc-card:hover{background:var(--panel-2);}
+  .svc-card .n{font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-faint);}
+  .svc-card h3{font-size:22px; margin-top:22px; text-transform:none; font-family:'Inter'; font-weight:700; letter-spacing:0;}
+  .svc-card p{font-size:13px; color:var(--ink-dim); line-height:1.55; margin-top:10px;}
+
+  /* ===== PROCESS ===== */
+  .process{display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative;}
+  .process::before{
+    content:""; position:absolute; top:34px; left:0; right:0; height:1px; background:var(--line);
+  }
+  .proc-step{padding-right:28px; position:relative;}
+  .proc-step .pnum{
+    font-family:'Bebas Neue'; font-size:44px; color:var(--rec); position:relative; z-index:2; background:var(--bg); display:inline-block; padding-right:14px;
+  }
+  .proc-step h3{font-size:20px; margin-top:22px; font-family:'Inter'; font-weight:700; text-transform:none; letter-spacing:0;}
+  .proc-step p{font-size:13.5px; color:var(--ink-dim); margin-top:10px; line-height:1.6;}
+
+  /* ===== WHY ===== */
+  .why-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:var(--line);}
+  .why-card{background:var(--panel); padding:28px 20px; min-height:180px; display:flex; flex-direction:column; justify-content:space-between;}
+  .why-card .icon{width:30px; height:30px; border:1px solid var(--rec); border-radius:50%; display:flex;align-items:center;justify-content:center;}
+  .why-card .icon::after{content:"";width:6px;height:6px;background:var(--rec);border-radius:50%;}
+  .why-card h3{font-size:17px; font-family:'Inter'; font-weight:700; text-transform:none; letter-spacing:0; margin-top:18px;}
+  .why-card p{font-size:12.5px; color:var(--ink-dim); margin-top:8px; line-height:1.55;}
+
+  /* ===== TOOLS ===== */
+  .tools-row{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:40px;}
+  .tool-pill{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:.04em;
+    border:1px solid var(--line); padding:12px 20px; color:var(--ink-dim);
+  }
+  .skill-row{display:flex; flex-wrap:wrap; gap:10px;}
+  .skill-tag{
+    font-size:12px; padding:9px 16px; border-radius:20px; border:1px solid var(--line); color:var(--ink-dim);
+  }
+
+  /* ===== STATS ===== */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line);}
+  .stat{background:var(--bg); padding:44px 30px; text-align:left;}
+  .stat .num{font-family:'Bebas Neue'; font-size:72px; color:var(--ink); line-height:1;}
+  .stat .num .rec{color:var(--rec);}
+  .stat .label{font-family:'JetBrains Mono'; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); margin-top:10px;}
+  .stats-note{font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-faint); margin-top:16px;}
+
+  /* ===== TESTIMONIALS ===== */
+  .test-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line);}
+  .test-card{background:var(--panel); padding:34px 28px; display:flex; flex-direction:column; justify-content:space-between; min-height:260px;}
+  .test-card .quote{font-size:15.5px; line-height:1.65; color:var(--ink);}
+  .test-card .quote::before{content:"“"; color:var(--rec); font-family:'Bebas Neue'; font-size:30px;}
+  .test-who{display:flex; align-items:center; gap:12px; margin-top:26px;}
+  .test-avatar{width:38px;height:38px;border-radius:50%; background:var(--panel-2); border:1px solid var(--line); flex-shrink:0;}
+  .test-name{font-size:13px; font-weight:700;}
+  .test-role{font-size:11.5px; color:var(--ink-faint); font-family:'JetBrains Mono';}
+
+  /* ===== ABOUT ===== */
+  .about-grid{display:grid; grid-template-columns:0.85fr 1.15fr; gap:70px; align-items:center;}
+  .about-portrait{
+    position:relative; aspect-ratio:4/5; overflow:hidden; border:1px solid var(--line);
+  }
+  .about-portrait img{width:100%; height:100%; object-fit:cover; filter:grayscale(0.25) contrast(1.08);}
+  .about-portrait::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(10,10,11,0.55), transparent 45%);
+  }
+  .about-copy p{font-size:17px; line-height:1.8; color:var(--ink-dim); margin-bottom:20px;}
+  .about-copy .final{color:var(--ink); font-weight:700; font-size:19px;}
+
+  /* ===== BEFORE/AFTER ===== */
+  .ba-wrap{position:relative; aspect-ratio:16/9; overflow:hidden; border:1px solid var(--line); user-select:none;}
+  .ba-after, .ba-before{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono'; font-size:13px; letter-spacing:.15em; text-transform:uppercase;}
+  .ba-before{background:linear-gradient(160deg,#2a2a2c,#141416); color:var(--ink-faint);}
+  .ba-after{background:linear-gradient(160deg,#241012,#0a0a0b); color:var(--rec); clip-path:inset(0 0 0 50%);}
+  .ba-handle{
+    position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--rec); cursor:ew-resize;
+    box-shadow:0 0 10px var(--rec);
+  }
+  .ba-handle::after{
+    content:"◂▸"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    background:var(--rec); color:#0a0a0b; font-family:'JetBrains Mono'; font-size:11px;
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; letter-spacing:0;
+  }
+  .ba-label{position:absolute; top:16px; font-family:'JetBrains Mono'; font-size:10px; letter-spacing:.1em;}
+  .ba-label.l{left:16px;} .ba-label.r{right:16px;}
+  .ba-list{display:flex; flex-wrap:wrap; gap:10px; margin-top:24px;}
+
+  /* ===== PRICING ===== */
+  .pkg-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line);}
+  .pkg-card{background:var(--panel); padding:36px 30px; display:flex; flex-direction:column;}
+  .pkg-card.featured{background:var(--panel-2); border-top:2px solid var(--rec);}
+  .pkg-eyebrow{font-family:'JetBrains Mono'; font-size:10.5px; color:var(--rec); letter-spacing:.12em;}
+  .pkg-card h3{font-size:30px; margin-top:10px;}
+  .pkg-card .sub{font-size:13px; color:var(--ink-dim); margin-top:6px;}
+  .pkg-list{margin-top:24px; flex:1;}
+  .pkg-list div{font-size:13px; color:var(--ink-dim); padding:9px 0; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:10px;}
+  .pkg-list div span:first-child{color:var(--ink-faint); font-family:'JetBrains Mono'; font-size:11px; white-space:nowrap;}
+  .pkg-card .btn{margin-top:26px; width:100%; justify-content:center;}
+
+  /* ===== CTA ===== */
+  .cta-full{
+    padding:140px 0; text-align:left; position:relative;
+    background:radial-gradient(ellipse at 20% 30%, rgba(255,45,45,0.08), transparent 60%);
+  }
+  .cta-full h2{font-size:clamp(44px,7vw,92px);}
+  .cta-full .sub{color:var(--ink-dim); max-width:44ch; margin-top:22px; font-size:16px; line-height:1.6;}
+  .cta-full .hero-btns{margin-top:36px;}
+
+  /* ===== CONTACT ===== */
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:70px;}
+  .field{margin-bottom:20px;}
+  .field label{display:block; font-family:'JetBrains Mono'; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:8px;}
+  .field input, .field select, .field textarea{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--line);
+    color:var(--ink); font-family:'Inter'; font-size:15px; padding:10px 2px; outline:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-bottom-color:var(--rec);}
+  .field textarea{resize:vertical; min-height:90px;}
+  .contact-info{padding-left:10px;}
+  .contact-info .row{display:flex; justify-content:space-between; padding:16px 0; border-top:1px solid var(--line); font-size:14px;}
+  .contact-info .row:last-child{border-bottom:1px solid var(--line);}
+  .contact-info .row span:first-child{color:var(--ink-faint); font-family:'JetBrains Mono'; font-size:11px; text-transform:uppercase; letter-spacing:.08em;}
+  .contact-info .note{font-size:12.5px; color:var(--ink-faint); margin-top:18px; line-height:1.6;}
+
+  /* ===== FOOTER ===== */
+  footer{padding:60px 0 40px; border-bottom:none;}
+  .foot-top{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:30px; padding-bottom:40px; border-bottom:1px solid var(--line);}
+  .foot-logo{font-family:'Bebas Neue'; font-size:30px;}
+  .foot-role{color:var(--ink-dim); font-size:13px; margin-top:8px;}
+  .foot-links{display:flex; gap:28px; font-size:13px;}
+  .foot-links a{color:var(--ink-dim);}
+  .foot-links a:hover{color:var(--ink);}
+  .foot-bottom{display:flex; justify-content:space-between; padding-top:24px; font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-faint); flex-wrap:wrap; gap:12px;}
+
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (max-width:900px){
+    .hero-top{grid-template-columns:1fr;}
+    .sec-head{grid-template-columns:1fr;}
+    .work-grid{grid-template-columns:repeat(2,1fr);}
+    .svc-grid{grid-template-columns:repeat(2,1fr);}
+    .process{grid-template-columns:repeat(2,1fr); row-gap:40px;}
+    .process::before{display:none;}
+    .why-grid{grid-template-columns:repeat(2,1fr);}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .test-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .pkg-grid{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr;}
+    .navlinks, .navcta{display:none;}
+    .hamburger{display:flex;}
+    section{padding:80px 0;}
+  }
+</style>
+</head>
+<body>
+
+<div id="timeline">
+  <div class="tc" id="tc-readout">00:00:00:00</div>
+  <div class="track">
+    <div class="ticks" id="ticks"></div>
+    <div class="playhead" id="playhead"></div>
+  </div>
+  <div class="tc" id="tc-section">INTRO</div>
+</div>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a href="#top" class="logo"><span class="dot"></span>SRIKANDAN</a>
+      <div class="navlinks">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="navcta">
+        <a href="#contact" class="btn">Let's Work Together</a>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" style="border-bottom:1px solid var(--line);">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Freelance Video Editor · Available for Projects</div>
+          <h1>I EDIT STORIES THAT MAKE PEOPLE STOP <span class="accent">SCROLLING.</span></h1>
+          <div class="hero-sub">Freelance Video Editor &nbsp;·&nbsp; YouTube &nbsp;·&nbsp; Reels &nbsp;·&nbsp; Short Films &nbsp;·&nbsp; Social Media</div>
+        </div>
+        <div>
+          <p class="hero-intro">Hi, I'm Srikandan — a freelance video editor focused on turning ordinary footage into engaging, cinematic and story-driven content.</p>
+          <div class="hero-btns">
+            <a href="#work" class="btn primary">View My Work</a>
+            <a href="#contact" class="btn">Let's Work Together</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-frame reveal">
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div class="rec-tag"><span class="d"></span>REC · 00:00:47:12</div>
+        <div class="cap">SHOWREEL_2026_MASTER.MP4</div>
+        <div class="playbtn" role="button" aria-label="Play showreel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWREEL -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Showreel</div>
+          <h2 class="reveal">A FEW SECONDS ARE ENOUGH TO TELL YOU WHAT I CAN DO.</h2>
+        </div>
+        <p class="reveal">From fast-paced social content to cinematic storytelling, every cut is designed with rhythm, emotion and audience retention in mind.</p>
+      </div>
+      <div class="showreel-frame reveal">
+        <div class="grain-line"></div>
+        <div class="rec-tag" style="position:absolute;top:20px;left:24px;">2026 SHOWREEL</div>
+        <div class="playbtn"></div>
+        <div class="cap" style="right:24px; left:auto;">PLAY SHOWREEL</div>
+      </div>
+      <div class="showreel-meta">
+        <span>DURATION — 01:42</span>
+        <span>FORMAT — 16:9 / 4K</span>
+        <span>SOUND — ON</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED WORK -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Portfolio</div>
+          <h2 class="reveal">SELECTED WORK.</h2>
+        </div>
+        <p class="reveal">Projects that showcase my editing style.</p>
+      </div>
+    </div>
+    <div class="work-grid">
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-cinematic.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Cinematic_Story_Telling_.mp4" type="video/mp4">
+        </video>
+        <div class="num">01</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">Short Film / Cinematic</div>
+          <h3>Cinematic Storytelling</h3>
+          <div class="desc">A narrative-driven edit built around pacing, silence and colour.</div>
+          <div class="foot"><span>00:14</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-youtube.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Youtube_Content.mp4" type="video/mp4">
+        </video>
+        <div class="num">02</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">YouTube Editing</div>
+          <h3>YouTube Content</h3>
+          <div class="desc">Long-form edit structured to hold attention from open to outro.</div>
+          <div class="foot"><span>00:23</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-reels.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Scrool_stopping_Reels.mp4" type="video/mp4">
+        </video>
+        <div class="num">03</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">Instagram / Reels</div>
+          <h3>Scroll-Stopping Reels</h3>
+          <div class="desc">Vertical, fast-cut and built for the first two seconds.</div>
+          <div class="foot"><span>00:11</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-sports.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Motivation_Sports.mp4" type="video/mp4">
+        </video>
+        <div class="num">04</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">Sports / Motivation</div>
+          <h3>Motivational Sports Edit</h3>
+          <div class="desc">High-energy cutting synced tightly to a driving score.</div>
+          <div class="foot"><span>00:06</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-event.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Event_Videography_.mp4" type="video/mp4">
+        </video>
+        <div class="num">05</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">Event Videography</div>
+          <h3>Event & Festival Film</h3>
+          <div class="desc">A highlight film that keeps the room's actual energy intact.</div>
+          <div class="foot"><span>01:20</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+      <div class="work-card reveal" tabindex="0" data-video>
+        <video class="thumb" poster="videos/poster-social.jpg" preload="metadata" playsinline loop>
+          <source src="videos/Social_Media_Campaign_.mp4" type="video/mp4">
+        </video>
+        <div class="num">06</div>
+        <div class="rec-mini"><span class="d"></span>PLAYING</div>
+        <div class="playmini"><span class="pausebars"><span></span><span></span></span></div>
+        <div class="tap-hint">TAP TO PLAY</div>
+        <div class="work-card-body">
+          <div class="cat">Brand / Social Media</div>
+          <h3>Social Media Campaign</h3>
+          <div class="desc">A multi-cutdown campaign built from one shoot day.</div>
+          <div class="foot"><span>00:34</span><span>TAP TO PLAY ▸</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Services</div>
+          <h2 class="reveal">WHAT I CAN EDIT FOR YOU.</h2>
+        </div>
+        <p class="reveal">From a raw folder of clips to a finished, platform-ready video.</p>
+      </div>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card reveal"><div class="n">01</div><div><h3>Video Editing</h3><p>Professional editing with pacing, transitions, sound design and storytelling.</p></div></div>
+      <div class="svc-card reveal"><div class="n">02</div><div><h3>YouTube Editing</h3><p>Engaging long-form videos designed to maintain viewer attention.</p></div></div>
+      <div class="svc-card reveal"><div class="n">03</div><div><h3>Reels & Shorts</h3><p>Fast-paced vertical videos optimized for social media.</p></div></div>
+      <div class="svc-card reveal"><div class="n">04</div><div><h3>Cinematic Videos</h3><p>Color grading, sound design and cinematic storytelling.</p></div></div>
+      <div class="svc-card reveal"><div class="n">05</div><div><h3>Promotional Videos</h3><p>Creative videos designed to communicate a product, service or brand.</p></div></div>
+      <div class="svc-card reveal"><div class="n">06</div><div><h3>Event Videos</h3><p>Highlight films that capture the emotion and energy of an event.</p></div></div>
+      <div class="svc-card reveal"><div class="n">07</div><div><h3>Motion Graphics</h3><p>Titles, animated graphics, captions and visual effects.</p></div></div>
+      <div class="svc-card reveal"><div class="n">08</div><div><h3>Thumbnail Design</h3><p>High-impact YouTube thumbnails designed to improve click appeal.</p></div></div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Process</div>
+          <h2 class="reveal">FROM RAW FOOTAGE TO FINAL CUT.</h2>
+        </div>
+        <p class="reveal">A four-stage workflow, run the same way on every project.</p>
+      </div>
+      <div class="process">
+        <div class="proc-step reveal"><div class="pnum">01</div><h3>Understand</h3><p>I understand your content, audience, goals and creative direction.</p></div>
+        <div class="proc-step reveal"><div class="pnum">02</div><h3>Edit</h3><p>I build the story through pacing, cuts, music, visuals and sound design.</p></div>
+        <div class="proc-step reveal"><div class="pnum">03</div><h3>Polish</h3><p>Color grading, audio mixing, motion graphics, captions and visual effects.</p></div>
+        <div class="proc-step reveal"><div class="pnum">04</div><h3>Deliver</h3><p>Final video delivered in the required format and optimized for the target platform.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Why work with me</div>
+          <h2 class="reveal">WHY SRIKANDAN?</h2>
+        </div>
+        <p class="reveal">The principles behind every project I take on.</p>
+      </div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal"><div class="icon"></div><div><h3>Story First</h3><p>Every cut should serve the story.</p></div></div>
+      <div class="why-card reveal"><div class="icon"></div><div><h3>Attention Driven</h3><p>I focus on hooks, pacing and retention.</p></div></div>
+      <div class="why-card reveal"><div class="icon"></div><div><h3>Cinematic Quality</h3><p>Color, sound and visual rhythm are treated as part of the storytelling.</p></div></div>
+      <div class="why-card reveal"><div class="icon"></div><div><h3>Detail Oriented</h3><p>Small details make a big difference.</p></div></div>
+      <div class="why-card reveal"><div class="icon"></div><div><h3>Client Focused</h3><p>I work around your vision, audience and goals.</p></div></div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Tools I Work With</div>
+      <h2 class="reveal" style="margin-top:14px; margin-bottom:36px; font-size:clamp(32px,4.5vw,52px);">SOFTWARE & SKILLS.</h2>
+      <div class="tools-row">
+        <div class="tool-pill">Adobe Premiere Pro</div>
+        <div class="tool-pill">After Effects</div>
+        <div class="tool-pill">DaVinci Resolve</div>
+        <div class="tool-pill">Adobe Photoshop</div>
+        <div class="tool-pill">Adobe Audition</div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-tag">Video Editing</div>
+        <div class="skill-tag">Color Grading</div>
+        <div class="skill-tag">Sound Design</div>
+        <div class="skill-tag">Motion Graphics</div>
+        <div class="skill-tag">Storytelling</div>
+        <div class="skill-tag">Captions</div>
+        <div class="skill-tag">Short-Form Editing</div>
+        <div class="skill-tag">YouTube Editing</div>
+        <div class="skill-tag">Thumbnail Design</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat reveal"><div class="num">50<span class="rec">+</span></div><div class="label">Projects Completed</div></div>
+        <div class="stat reveal"><div class="num">20<span class="rec">+</span></div><div class="label">Happy Clients</div></div>
+        <div class="stat reveal"><div class="num">100<span class="rec">+</span></div><div class="label">Videos Delivered</div></div>
+        <div class="stat reveal"><div class="num">3<span class="rec">+</span></div><div class="label">Years Creative Experience</div></div>
+      </div>
+      <div class="stats-note">// Placeholder figures — update with verified numbers before publishing.</div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Testimonials</div>
+          <h2 class="reveal">WHAT CLIENTS SAY.</h2>
+        </div>
+        <p class="reveal">Placeholder quotes — swap in real client feedback before launch.</p>
+      </div>
+    </div>
+    <div class="test-grid">
+      <div class="test-card reveal">
+        <div class="quote">He didn't just edit the footage — he understood what we were trying to say and made it land.</div>
+        <div class="test-who"><div class="test-avatar"></div><div><div class="test-name">Client Name</div><div class="test-role">Channel / Company</div></div></div>
+      </div>
+      <div class="test-card reveal">
+        <div class="quote">Fast turnaround, clean communication, and the pacing on the final cut was exactly what we needed.</div>
+        <div class="test-who"><div class="test-avatar"></div><div><div class="test-name">Client Name</div><div class="test-role">Channel / Company</div></div></div>
+      </div>
+      <div class="test-card reveal">
+        <div class="quote">Our retention jumped the video after he took over editing. Small changes, big difference.</div>
+        <div class="test-who"><div class="test-avatar"></div><div><div class="test-name">Client Name</div><div class="test-role">Channel / Company</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-portrait reveal">
+          <img src="portrait.jpg" alt="Portrait of Srikandan, freelance video editor">
+        </div>
+        <div class="about-copy">
+          <div class="eyebrow">About</div>
+          <h2 class="reveal" style="margin:14px 0 26px; font-size:clamp(34px,4.5vw,54px);">BEHIND THE EDIT.</h2>
+          <p>I'm Srikandan, a freelance video editor passionate about storytelling, visual rhythm and creating content that connects with people.</p>
+          <p>I don't believe video editing is simply about cutting clips together. It's about knowing what to remove, what to emphasize, when to slow down, when to hit the beat and how to make the viewer feel something.</p>
+          <p>Whether it's a YouTube video, Instagram Reel, cinematic film or promotional video, my goal is simple:</p>
+          <p class="final">Make every second count.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE/AFTER -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Before & After</div>
+          <h2 class="reveal">SEE THE DIFFERENCE.</h2>
+        </div>
+        <p class="reveal">Drag the handle to compare raw footage against the final cut.</p>
+      </div>
+      <div class="ba-wrap reveal" id="baWrap">
+        <div class="ba-before">RAW FOOTAGE</div>
+        <div class="ba-after" id="baAfter">FINAL EDIT</div>
+        <div class="ba-label l">RAW</div>
+        <div class="ba-label r">EDITED</div>
+        <div class="ba-handle" id="baHandle"></div>
+      </div>
+      <div class="ba-list">
+        <div class="tool-pill">Color Grading</div>
+        <div class="tool-pill">Sound Design</div>
+        <div class="tool-pill">Motion Graphics</div>
+        <div class="tool-pill">Captions</div>
+        <div class="tool-pill">Transitions</div>
+        <div class="tool-pill">Cinematic Look</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Packages</div>
+          <h2 class="reveal">LET'S BUILD SOMETHING GREAT.</h2>
+        </div>
+        <p class="reveal">Every project is scoped individually — these are starting points, not fixed prices.</p>
+      </div>
+      <div class="pkg-grid">
+        <div class="pkg-card reveal">
+          <div class="pkg-eyebrow">SHORT-FORM</div>
+          <h3>Reels & Shorts</h3>
+          <div class="sub">For Reels, Shorts & TikTok</div>
+          <div class="pkg-list">
+            <div><span>Includes</span><span>Cuts, captions, sound, pacing</span></div>
+            <div><span>Turnaround</span><span>2–4 days</span></div>
+            <div><span>Revisions</span><span>2 rounds included</span></div>
+          </div>
+          <a href="#contact" class="btn">Get a Quote</a>
+        </div>
+        <div class="pkg-card featured reveal">
+          <div class="pkg-eyebrow">YOUTUBE</div>
+          <h3>Long-Form</h3>
+          <div class="sub">For long-form YouTube videos</div>
+          <div class="pkg-list">
+            <div><span>Includes</span><span>Full edit, pacing, sound, graphics</span></div>
+            <div><span>Turnaround</span><span>4–7 days</span></div>
+            <div><span>Revisions</span><span>2 rounds included</span></div>
+          </div>
+          <a href="#contact" class="btn primary">Get a Quote</a>
+        </div>
+        <div class="pkg-card reveal">
+          <div class="pkg-eyebrow">CINEMATIC</div>
+          <h3>Premium Story</h3>
+          <div class="sub">For premium storytelling & promos</div>
+          <div class="pkg-list">
+            <div><span>Includes</span><span>Grading, sound design, motion graphics</span></div>
+            <div><span>Turnaround</span><span>7–14 days</span></div>
+            <div><span>Revisions</span><span>3 rounds included</span></div>
+          </div>
+          <a href="#contact" class="btn">Get a Quote</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-full">
+    <div class="wrap">
+      <div class="eyebrow reveal">Start a Project</div>
+      <h2 class="reveal">HAVE FOOTAGE?<br>LET'S TURN IT INTO SOMETHING GREAT.</h2>
+      <p class="sub reveal">Tell me about your project, your vision and what you're trying to achieve.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn primary">Start A Project →</a>
+        <a href="#top" class="btn">View Showreel</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h2 class="reveal">LET'S WORK TOGETHER.</h2>
+        </div>
+        <p class="reveal">Fill in the form and I'll reply as soon as I can.</p>
+      </div>
+      <div class="contact-grid">
+        <form class="reveal" onsubmit="event.preventDefault(); this.querySelector('.btn').textContent='Sent ✓';">
+          <div class="field"><label>Name</label><input type="text" required></div>
+          <div class="field"><label>Email</label><input type="email" required></div>
+          <div class="field"><label>Project Type</label>
+            <select>
+              <option>Short-Form / Reels</option>
+              <option>YouTube Long-Form</option>
+              <option>Cinematic / Promotional</option>
+              <option>Event Film</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Budget Range</label>
+            <select>
+              <option>Under ₹10,000</option>
+              <option>₹10,000 – ₹30,000</option>
+              <option>₹30,000 – ₹75,000</option>
+              <option>₹75,000+</option>
+            </select>
+          </div>
+          <div class="field"><label>Tell me about your project</label><textarea required></textarea></div>
+          <button type="submit" class="btn primary">Send Project Request</button>
+        </form>
+        <div class="contact-info reveal">
+          <div class="row"><span>Email</span><span>[ your email ]</span></div>
+          <div class="row"><span>Instagram</span><span>[ your instagram ]</span></div>
+          <div class="row"><span>YouTube</span><span>[ your youtube ]</span></div>
+          <div class="row"><span>WhatsApp</span><span>[ your number ]</span></div>
+          <div class="note">// Replace the bracketed fields above with real contact details — only show the channels you actually want clients using.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo">SRIKANDAN</div>
+        <div class="foot-role">Freelance Video Editor & Visual Storyteller</div>
+      </div>
+      <div class="foot-links">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="foot-links">
+        <a href="#">Instagram</a>
+        <a href="#">YouTube</a>
+        <a href="#">LinkedIn</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Srikandan. All Rights Reserved.</span>
+      <span>Turning raw footage into stories that people remember.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Timeline ticks
+  const ticksEl = document.getElementById('ticks');
+  for(let i=0;i<60;i++){ const s=document.createElement('span'); ticksEl.appendChild(s); }
+
+  const playhead = document.getElementById('playhead');
+  const tcReadout = document.getElementById('tc-readout');
+  const tcSection = document.getElementById('tc-section');
+  const sections = document.querySelectorAll('main section, .hero');
+
+  function fmtTC(pct){
+    const totalFrames = Math.floor(pct * 24 * 60); // pretend 60s timeline at 24fps
+    const f = totalFrames % 24;
+    const totalSec = Math.floor(totalFrames/24);
+    const s = totalSec % 60;
+    const m = Math.floor(totalSec/60);
+    const pad = n => String(n).padStart(2,'0');
+    return `00:${pad(m)}:${pad(s)}:${pad(f)}`;
+  }
+
+  function onScroll(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(scrollTop/docHeight, 1) : 0;
+    playhead.style.left = (pct*100) + '%';
+    tcReadout.textContent = fmtTC(pct);
+
+    let current = 'INTRO';
+    sections.forEach(sec=>{
+      const rect = sec.getBoundingClientRect();
+      if(rect.top < window.innerHeight*0.4 && rect.bottom > window.innerHeight*0.4){
+        current = (sec.id || sec.className.split(' ')[0] || 'SECTION').toUpperCase();
+      }
+    });
+    tcSection.textContent = current;
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Before/after slider
+  const baWrap = document.getElementById('baWrap');
+  const baHandle = document.getElementById('baHandle');
+  const baAfter = document.getElementById('baAfter');
+  let dragging = false;
+  function setBA(clientX){
+    const rect = baWrap.getBoundingClientRect();
+    let pct = ((clientX - rect.left) / rect.width) * 100;
+    pct = Math.max(0, Math.min(100, pct));
+    baHandle.style.left = pct + '%';
+    baAfter.style.clipPath = `inset(0 0 0 ${pct}%)`;
+  }
+  baHandle.addEventListener('mousedown', ()=> dragging = true);
+  window.addEventListener('mouseup', ()=> dragging = false);
+  window.addEventListener('mousemove', e=>{ if(dragging) setBA(e.clientX); });
+  baHandle.addEventListener('touchstart', ()=> dragging = true, {passive:true});
+  window.addEventListener('touchend', ()=> dragging = false);
+  window.addEventListener('touchmove', e=>{ if(dragging && e.touches[0]) setBA(e.touches[0].clientX); }, {passive:true});
+  baWrap.addEventListener('click', e=> setBA(e.clientX));
+
+  // Portfolio video cards — tap/click to play, one at a time
+  const videoCards = document.querySelectorAll('.work-card[data-video]');
+  videoCards.forEach(card=>{
+    const vid = card.querySelector('video');
+    card.addEventListener('click', ()=>{
+      if(vid.paused){
+        videoCards.forEach(other=>{
+          if(other !== card){
+            const ov = other.querySelector('video');
+            ov.pause(); ov.currentTime = 0;
+            other.classList.remove('playing');
+          }
+        });
+        vid.play();
+        card.classList.add('playing');
+      } else {
+        vid.pause();
+        card.classList.remove('playing');
+      }
+    });
+    card.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); card.click(); }
+    });
+    vid.addEventListener('ended', ()=>{ card.classList.remove('playing'); });
+  });
+
+  // Mobile menu (simple toggle of nav links visibility)
+  const hamburger = document.querySelector('.hamburger');
+  const navlinks = document.querySelector('.navlinks');
+  hamburger.addEventListener('click', ()=>{
+    const shown = navlinks.style.display === 'flex';
+    navlinks.style.display = shown ? 'none' : 'flex';
+    navlinks.style.flexDirection = 'column';
+    navlinks.style.position = 'fixed';
+    navlinks.style.top = '68px';
+    navlinks.style.right = '20px';
+    navlinks.style.background = '#131315';
+    navlinks.style.border = '1px solid #26262a';
+    navlinks.style.padding = '20px 26px';
+    navlinks.style.gap = '18px';
+    navlinks.style.zIndex = '950';
+  });
+</script>
+
+</body>
+</html>
